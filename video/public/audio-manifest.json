@@ -1,0 +1,45 @@
+{
+  "scenes": [
+    {
+      "id": "scene-01-intro",
+      "durationMs": 14184
+    },
+    {
+      "id": "scene-02-overview",
+      "durationMs": 13322
+    },
+    {
+      "id": "scene-03-scanner",
+      "durationMs": 13270
+    },
+    {
+      "id": "scene-04-opportunities",
+      "durationMs": 17136
+    },
+    {
+      "id": "scene-05-chart",
+      "durationMs": 9221
+    },
+    {
+      "id": "scene-06-analyst",
+      "durationMs": 16718
+    },
+    {
+      "id": "scene-07-trading",
+      "durationMs": 9300
+    },
+    {
+      "id": "scene-08-notifications",
+      "durationMs": 7654
+    },
+    {
+      "id": "scene-09-performance",
+      "durationMs": 8568
+    },
+    {
+      "id": "scene-10-close",
+      "durationMs": 10789
+    }
+  ],
+  "musicDurationMs": 0
+}

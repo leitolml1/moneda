@@ -1,0 +1,127 @@
+[
+  {
+    "id": "scene-01-intro",
+    "number": "01",
+    "kind": "intro",
+    "title": "Too much noise. Too little clarity.",
+    "narration": "Crypto markets generate overwhelming noise. Prices, volumes, hundreds of coins, and very little that explains what matters. This is Moneda: an autonomous market intelligence agent that turns raw data into clear, explainable signals.",
+    "bullets": [
+      "Market intelligence, not guesses",
+      "Deterministic signals + LLM explanations",
+      "Built on CoinMarketCap & Groq"
+    ]
+  },
+  {
+    "id": "scene-02-overview",
+    "number": "02",
+    "kind": "overview",
+    "title": "The whole market, one glance.",
+    "narration": "Here is the overview. A market-cap weighted heatmap of thirty-two assets shows the whole market at a glance. Green means up, red means down. Click to drill in, or double-click for the AI analyst.",
+    "bullets": [
+      "32 assets · market-cap weighted",
+      "Regime cards & risk map",
+      "Click to drill in · double-click for AI"
+    ],
+    "stat": { "value": "32", "label": "ASSETS TRACKED" }
+  },
+  {
+    "id": "scene-03-scanner",
+    "number": "03",
+    "kind": "scanner",
+    "title": "Scan the top 100. In seconds.",
+    "narration": "The scanner tracks the top one hundred assets with live twenty-four-hour changes, volume and market context. Sort, filter and compare in seconds. Every number comes from CoinMarketCap and is validated before it reaches your screen.",
+    "bullets": [
+      "Top 100 assets · live 24h change",
+      "Volume & market-cap context",
+      "Validated, cached, rate-limited"
+    ],
+    "stat": { "value": "100", "label": "TOP ASSETS" }
+  },
+  {
+    "id": "scene-04-opportunities",
+    "number": "04",
+    "kind": "opportunities",
+    "title": "Signals you can actually explain.",
+    "narration": "Opportunities are scored from zero to one hundred by a deterministic engine. Five detectors look for volume spikes, momentum, breakouts, relative strength and anomalies. Every signal shows its score components and risk warnings, so you see exactly why it was flagged.",
+    "bullets": [
+      "5 detectors · score 0–100",
+      "Volume · momentum · breakout",
+      "Relative strength · anomalies",
+      "Risk penalties shown explicitly"
+    ],
+    "stat": { "value": "5", "label": "DETECTORS" }
+  },
+  {
+    "id": "scene-05-chart",
+    "number": "05",
+    "kind": "chart",
+    "title": "No black boxes.",
+    "narration": "Historical charts come from CoinMarketCap data. Indicators are computed locally. No hidden models, no black boxes — what you see is what the engine sees.",
+    "bullets": [
+      "CMC-derived price & volume",
+      "Indicators computed locally",
+      "Stale-data warnings built in"
+    ]
+  },
+  {
+    "id": "scene-06-analyst",
+    "number": "06",
+    "kind": "analyst",
+    "title": "Ask the analyst. Get the trace.",
+    "narration": "Meet the AI Analyst. Ask why an asset was flagged, or whether to go long or short. Powered by Groq with tool calling, it pulls live data, cites sources and shows its traces. The model explains — it never invents market data.",
+    "bullets": [
+      "Groq tool calling · 10 tools",
+      "Cited sources & tool traces",
+      "Long vs short verdict, in plain English"
+    ],
+    "stat": { "value": "10", "label": "AGENT TOOLS" }
+  },
+  {
+    "id": "scene-07-trading",
+    "number": "07",
+    "kind": "trading",
+    "title": "Test ideas without risk.",
+    "narration": "Test ideas risk-free with paper trading. Open simulated positions, set stop-loss and take-profit levels, and track profit and loss in real time.",
+    "bullets": [
+      "Simulated positions · stop-loss / take-profit",
+      "Live PnL tracking",
+      "No real money at risk"
+    ]
+  },
+  {
+    "id": "scene-08-notifications",
+    "number": "08",
+    "kind": "notifications",
+    "title": "Never miss a signal.",
+    "narration": "New signals arrive as notifications. Unread alerts surface the strongest opportunities first, so you never miss a move that matters.",
+    "bullets": [
+      "Unread signal alerts",
+      "Strongest opportunities first",
+      "Mark as read in one click"
+    ]
+  },
+  {
+    "id": "scene-09-performance",
+    "number": "09",
+    "kind": "performance",
+    "title": "Judge with evidence, not hype.",
+    "narration": "The performance view aggregates backtest results: win rate, average return and drawdown, so you can judge the engine with evidence, not hype.",
+    "bullets": [
+      "Win rate · average return",
+      "Drawdown & risk metrics",
+      "Backtest results aggregated"
+    ]
+  },
+  {
+    "id": "scene-10-close",
+    "number": "10",
+    "kind": "close",
+    "title": "Explainable crypto intelligence.",
+    "narration": "Moneda — explainable crypto intelligence, built for the hackathon on CoinMarketCap and Groq. Remember: scores are rankings, not probabilities of profit. Thank you.",
+    "bullets": [
+      "CoinMarketCap + Groq",
+      "Scores are rankings, not profit probabilities",
+      "github.com · hackathon submission"
+    ]
+  }
+]
