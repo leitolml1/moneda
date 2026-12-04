@@ -6,8 +6,6 @@ export const ROUTES = [
   'opportunities',
   'ai-analyst',
   'watchlist',
-  'paper-trading',
-  'performance',
   'settings',
 ] as const;
 

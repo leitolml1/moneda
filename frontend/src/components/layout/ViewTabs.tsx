@@ -10,7 +10,6 @@ export function ViewTabs({ route }: { route: Route }) {
     { route: 'scanner', label: t('tabs.scanner') },
     { route: 'opportunities', label: t('tabs.opportunities') },
     { route: 'ai-analyst', label: t('tabs.aiAnalyst') },
-    { route: 'paper-trading', label: t('tabs.paperTrading') },
   ];
 
   return (

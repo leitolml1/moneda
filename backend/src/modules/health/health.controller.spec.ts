@@ -84,7 +84,7 @@ describe('HealthController', () => {
   });
 
   it('exposes configuration flags when providers and persistence are disabled', async () => {
-    const { controller } = setup({
+    const { controller, prisma } = setup({
       databaseUrl: null,
       keyless: false,
       apiKey: null,
@@ -94,8 +94,10 @@ describe('HealthController', () => {
 
     const result = await controller.readiness();
 
+    expect(result.status).toBe('ok');
     expect(result.checks.persistence).toMatchObject({ enabled: false, connected: false });
     expect(result.checks.coinmarketcap.configured).toBe(false);
     expect(result.checks.groq).toEqual({ configured: false, model: 'test-model' });
+    expect(prisma.ping).not.toHaveBeenCalled();
   });
 });

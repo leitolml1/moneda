@@ -8,8 +8,6 @@ export function PlaceholderView({ route }: { route: Route }) {
   const { t } = useI18n();
   const contentByRoute: Record<string, { title: string; detail: string }> = {
     watchlist: { title: t('placeholder.watchlistTitle'), detail: t('placeholder.watchlistDetail') },
-    'paper-trading': { title: t('placeholder.paperTitle'), detail: t('placeholder.paperDetail') },
-    performance: { title: t('placeholder.performanceTitle'), detail: t('placeholder.performanceDetail') },
     settings: { title: t('placeholder.settingsTitle'), detail: t('placeholder.settingsDetail') },
   };
 

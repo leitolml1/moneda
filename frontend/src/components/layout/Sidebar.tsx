@@ -1,7 +1,5 @@
 ﻿import {
-  BarChart3,
   Bookmark,
-  CandlestickChart,
   Crosshair,
   Radar,
   ScanSearch,
@@ -24,8 +22,6 @@ export function Sidebar({ route }: SidebarProps) {
     { route: 'opportunities', label: t('nav.opportunities'), icon: Crosshair },
     { route: 'ai-analyst', label: t('nav.aiAnalyst'), icon: Sparkles },
     { route: 'watchlist', label: t('nav.watchlist'), icon: Bookmark },
-    { route: 'paper-trading', label: t('nav.paperTrading'), icon: CandlestickChart },
-    { route: 'performance', label: t('nav.performance'), icon: BarChart3 },
   ];
 
   return (

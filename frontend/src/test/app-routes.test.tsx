@@ -14,8 +14,6 @@ vi.mock('../components/views/OverviewView.js', () => ({ OverviewView: () => <div
 vi.mock('../components/views/ScannerView.js', () => ({ ScannerView: () => <div>SCANNER_VIEW</div> }));
 vi.mock('../components/views/OpportunitiesView.js', () => ({ OpportunitiesView: () => <div>OPPORTUNITIES_VIEW</div> }));
 vi.mock('../components/views/AIAnalystView.js', () => ({ AIAnalystView: () => <div>AI_VIEW</div> }));
-vi.mock('../components/views/PaperTradingView.js', () => ({ PaperTradingView: () => <div>PAPER_VIEW</div> }));
-vi.mock('../components/views/PerformanceView.js', () => ({ PerformanceView: () => <div>PERF_VIEW</div> }));
 vi.mock('../components/views/PlaceholderView.js', () => ({ PlaceholderView: ({ route }: { route: string }) => <div>PLACEHOLDER_{route}</div> }));
 
 describe('App routes', () => {
@@ -27,8 +25,8 @@ describe('App routes', () => {
       ['#scanner', 'SCANNER_VIEW'],
       ['#opportunities', 'OPPORTUNITIES_VIEW'],
       ['#ai-analyst', 'AI_VIEW'],
-      ['#paper-trading', 'PAPER_VIEW'],
-      ['#performance', 'PERF_VIEW'],
+      ['#paper-trading', 'OVERVIEW_VIEW'],
+      ['#performance', 'OVERVIEW_VIEW'],
       ['#watchlist', 'PLACEHOLDER_watchlist'],
       ['#settings', 'PLACEHOLDER_settings'],
     ];

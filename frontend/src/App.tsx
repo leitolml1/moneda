@@ -8,8 +8,6 @@ import { ViewTabs } from './components/layout/ViewTabs.js';
 import { AIAnalystView } from './components/views/AIAnalystView.js';
 import { OpportunitiesView } from './components/views/OpportunitiesView.js';
 import { OverviewView } from './components/views/OverviewView.js';
-import { PaperTradingView } from './components/views/PaperTradingView.js';
-import { PerformanceView } from './components/views/PerformanceView.js';
 import { PlaceholderView } from './components/views/PlaceholderView.js';
 import { ScannerView } from './components/views/ScannerView.js';
 import { useClocks } from './hooks/useClocks.js';
@@ -59,10 +57,6 @@ export default function App() {
             <OpportunitiesView />
           ) : route === 'ai-analyst' ? (
             <AIAnalystView contextSymbol={selectedSymbol} />
-          ) : route === 'paper-trading' ? (
-            <PaperTradingView />
-          ) : route === 'performance' ? (
-            <PerformanceView />
           ) : (
             <PlaceholderView route={route} />
           )}

@@ -30,19 +30,27 @@ export class HealthController {
     const enabled = Boolean(this.config.get('DATABASE_URL'));
     let database: { enabled: boolean; connected: boolean; latencyMs?: number; error?: string };
 
-    try {
-      const latencyMs = await this.prisma.ping();
-      database = { enabled, connected: true, latencyMs };
-    } catch (error) {
+    if (!enabled) {
       database = {
-        enabled,
+        enabled: false,
         connected: false,
-        error: error instanceof Error ? error.message : String(error),
+        error: 'DATABASE_URL is not configured; persistence is disabled',
       };
+    } else {
+      try {
+        const latencyMs = await this.prisma.ping();
+        database = { enabled: true, connected: true, latencyMs };
+      } catch (error) {
+        database = {
+          enabled: true,
+          connected: false,
+          error: error instanceof Error ? error.message : String(error),
+        };
+      }
     }
 
     return {
-      status: database.connected ? 'ok' : 'degraded',
+      status: enabled && !database.connected ? 'degraded' : 'ok',
       service: 'moneda-api',
       timestamp: new Date().toISOString(),
       checks: {
