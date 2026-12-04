@@ -9,7 +9,7 @@ export interface ApiErrorBody {
 
 const RAW_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
 const BASE_URL = RAW_BASE_URL.replace(/\/+$/, '');
-const DEFAULT_TIMEOUT_MS = 20_000;
+const DEFAULT_TIMEOUT_MS = 60_000;
 
 function fallbackBody(code: string, message: string, path: string): ApiErrorBody {
   return {

@@ -66,7 +66,7 @@ describe('API client', () => {
     })));
     const promise = get('/slow');
     const assertion = expect(promise).rejects.toMatchObject({ body: { code: 'TIMEOUT' } });
-    await vi.advanceTimersByTimeAsync(20_001);
+    await vi.advanceTimersByTimeAsync(60_001);
     await assertion;
     vi.useRealTimers();
   });
