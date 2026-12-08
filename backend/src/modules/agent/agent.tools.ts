@@ -18,6 +18,7 @@ import type {
 import type {
   AgentCitation,
   AgentHistoryRow,
+  AgentLanguage,
   AgentToolContext,
   AgentToolExecution,
   AgentToolRunResult,
@@ -257,7 +258,7 @@ export class AgentTools {
     return TOOL_DEFINITIONS;
   }
 
-  createContext(contextSymbol?: string): AgentToolContext {
+  createContext(contextSymbol: string | undefined, language: AgentLanguage): AgentToolContext {
     let overviewPromise: Promise<CacheResult<MarketOverview>> | undefined;
     let analysisPromise: Promise<QuantitativeOpportunity[]> | undefined;
 
@@ -268,6 +269,7 @@ export class AgentTools {
 
     return {
       contextSymbol,
+      language,
       persistenceEnabled: Boolean(this.config.get('DATABASE_URL')),
       getOverview: () => (overviewPromise ??= this.marketData.getOverview()),
       getAnalysis: analysis,
@@ -299,15 +301,21 @@ export class AgentTools {
         : {};
 
     if (!TOOL_DEFINITIONS.some((definition) => definition.function.name === name)) {
+      const unknown = this.localized(
+        context.language,
+        `Herramienta desconocida: ${name}`,
+        `Unknown tool: ${name}`,
+      );
+
       return {
         name,
         arguments: args,
         ok: false,
         durationMs: Date.now() - startedAt,
-        summary: `Herramienta desconocida: ${name}`,
+        summary: unknown,
         payload: { ok: false, error: 'UNKNOWN_TOOL', tool: name },
         citations: [],
-        warnings: [`Herramienta desconocida: ${name}`],
+        warnings: [unknown],
       };
     }
 
@@ -324,7 +332,7 @@ export class AgentTools {
         warnings: result.warnings,
       };
     } catch (error) {
-      const message = this.describeError(error);
+      const message = this.describeError(error, context.language);
       return {
         name,
         arguments: args,
@@ -426,10 +434,14 @@ export class AgentTools {
         },
         warnings: result.warnings,
       },
-      summary: `Vista global: ${overview.breadth.advancing}/${overview.breadth.scanned} al alza, dominancia BTC ${overview.global.btcDominance ?? 'n/a'}%`,
+      summary: this.localized(
+        context.language,
+        `Vista global: ${overview.breadth.advancing}/${overview.breadth.scanned} al alza, dominancia BTC ${overview.global.btcDominance ?? 'n/a'}%`,
+        `Market breadth: ${overview.breadth.advancing}/${overview.breadth.scanned} advancing, BTC dominance ${overview.global.btcDominance ?? 'n/a'}%`,
+      ),
       citations: [
         {
-          label: 'Datos de mercado CoinMarketCap',
+          label: this.marketCitationLabel(context.language),
           source: 'coinmarketcap',
           asOf: result.fetchedAt,
           symbols: ['BTC', 'ETH'],
@@ -461,14 +473,30 @@ export class AgentTools {
           rows: rows.map((item) => this.compactOpportunity(item)),
         },
         warnings: [
-          'El score no es una probabilidad de beneficio; es un ranking determinista.',
+          this.localized(
+            context.language,
+            'El score no es una probabilidad de beneficio; es un ranking determinista.',
+            'The score is not a probability of profit; it is a deterministic ranking.',
+          ),
         ],
       },
-      summary: `${rows.length} de ${filtered.length} oportunidades; top ${
-        rows[0] ? `${rows[0].symbol} ${rows[0].score.toFixed(1)}` : 'n/a'
-      }`,
-      citations: [this.engineCitation(rows.length > 0 ? rows : analysis)],
-      warnings: ['El score no es una probabilidad de beneficio.'],
+      summary: this.localized(
+        context.language,
+        `${rows.length} de ${filtered.length} oportunidades; top ${
+          rows[0] ? `${rows[0].symbol} ${rows[0].score.toFixed(1)}` : 'n/a'
+        }`,
+        `${rows.length} of ${filtered.length} opportunities; top ${
+          rows[0] ? `${rows[0].symbol} ${rows[0].score.toFixed(1)}` : 'n/a'
+        }`,
+      ),
+      citations: [this.engineCitation(rows.length > 0 ? rows : analysis, context.language)],
+      warnings: [
+        this.localized(
+          context.language,
+          'El score no es una probabilidad de beneficio.',
+          'The score is not a probability of profit.',
+        ),
+      ],
     };
   }
 
@@ -486,8 +514,12 @@ export class AgentTools {
         data: this.detailedOpportunity(opportunity),
         warnings: opportunity.detectors.flatMap((detector) => detector.riskWarnings),
       },
-      summary: `${opportunity.symbol}: score ${opportunity.score.toFixed(1)}, riesgo ${opportunity.riskLevel}, detector principal ${opportunity.primaryDetector}`,
-      citations: [this.engineCitation([opportunity])],
+      summary: this.localized(
+        context.language,
+        `${opportunity.symbol}: score ${opportunity.score.toFixed(1)}, riesgo ${opportunity.riskLevel}, detector principal ${opportunity.primaryDetector}`,
+        `${opportunity.symbol}: score ${opportunity.score.toFixed(1)}, risk ${opportunity.riskLevel}, primary detector ${opportunity.primaryDetector}`,
+      ),
+      citations: [this.engineCitation([opportunity], context.language)],
       warnings: opportunity.detectors.flatMap((detector) => detector.riskWarnings).slice(0, 5),
     };
   }
@@ -512,7 +544,13 @@ export class AgentTools {
 
     const warnings =
       detector === 'volume_spike'
-        ? ['Un volumen anómalo no implica una oportunidad rentable.']
+        ? [
+            this.localized(
+              context.language,
+              'Un volumen anómalo no implica una oportunidad rentable.',
+              'Abnormal volume does not imply a profitable opportunity.',
+            ),
+          ]
         : [];
 
     return {
@@ -541,10 +579,16 @@ export class AgentTools {
         },
         warnings,
       },
-      summary: `${signals.length} señales de ${detector}${
-        signals[0] ? `; mayor confianza ${signals[0].opportunity.symbol}` : ''
-      }`,
-      citations: [this.engineCitation(signals.map((item) => item.opportunity))],
+      summary: this.localized(
+        context.language,
+        `${signals.length} señales de ${detector}${
+          signals[0] ? `; mayor confianza ${signals[0].opportunity.symbol}` : ''
+        }`,
+        `${signals.length} ${detector} signals${
+          signals[0] ? `; highest confidence ${signals[0].opportunity.symbol}` : ''
+        }`,
+      ),
+      citations: [this.engineCitation(signals.map((item) => item.opportunity), context.language)],
       warnings,
     };
   }
@@ -606,12 +650,26 @@ export class AgentTools {
           potentialCandidates: potential.map(mapRow),
         },
         warnings: [
-          'Las rupturas potenciales no están confirmadas por precio y volumen.',
+          this.localized(
+            context.language,
+            'Las rupturas potenciales no están confirmadas por precio y volumen.',
+            'Potential breakouts are not confirmed by price and volume.',
+          ),
         ],
       },
-      summary: `${confirmed.length} rupturas confirmadas y ${potential.length} candidatos potenciales`,
-      citations: [this.engineCitation(involved)],
-      warnings: ['Los candidatos potenciales no son rupturas confirmadas.'],
+      summary: this.localized(
+        context.language,
+        `${confirmed.length} rupturas confirmadas y ${potential.length} candidatos potenciales`,
+        `${confirmed.length} confirmed breakouts and ${potential.length} potential candidates`,
+      ),
+      citations: [this.engineCitation(involved, context.language)],
+      warnings: [
+        this.localized(
+          context.language,
+          'Los candidatos potenciales no son rupturas confirmadas.',
+          'Potential candidates are not confirmed breakouts.',
+        ),
+      ],
     };
   }
 
@@ -675,10 +733,16 @@ export class AgentTools {
                 : second.symbol,
           },
         },
-        warnings: ['La comparación usa el análisis determinista actual, no una predicción.'],
+        warnings: [
+          this.localized(
+            context.language,
+            'La comparación usa el análisis determinista actual, no una predicción.',
+            'The comparison uses the current deterministic analysis, not a prediction.',
+          ),
+        ],
       },
       summary: `${first.symbol} ${first.score.toFixed(1)} vs ${second.symbol} ${second.score.toFixed(1)}`,
-      citations: [this.engineCitation([first, second])],
+      citations: [this.engineCitation([first, second], context.language)],
       warnings: [],
     };
   }
@@ -755,18 +819,26 @@ export class AgentTools {
         },
         warnings,
       },
-      summary: `Riesgo: ${riskCounts.EXTREME} extremo, ${riskCounts.HIGH} alto, ${riskCounts.MEDIUM} medio, ${riskCounts.LOW} bajo`,
+      summary: this.localized(
+        context.language,
+        `Riesgo: ${riskCounts.EXTREME} extremo, ${riskCounts.HIGH} alto, ${riskCounts.MEDIUM} medio, ${riskCounts.LOW} bajo`,
+        `Risk: ${riskCounts.EXTREME} extreme, ${riskCounts.HIGH} high, ${riskCounts.MEDIUM} medium, ${riskCounts.LOW} low`,
+      ),
       citations: [
         {
-          label: 'Datos de mercado CoinMarketCap',
+          label: this.marketCitationLabel(context.language),
           source: 'coinmarketcap',
           asOf: overviewResult.fetchedAt,
         },
-        this.engineCitation(analysis),
+        this.engineCitation(analysis, context.language),
       ],
       warnings: [
         ...warnings,
-        'El score no es una probabilidad de beneficio ni una recomendación.',
+        this.localized(
+          context.language,
+          'El score no es una probabilidad de beneficio ni una recomendación.',
+          'The score is neither a probability of profit nor a recommendation.',
+        ),
       ],
     };
   }
@@ -776,7 +848,15 @@ export class AgentTools {
     context: AgentToolContext,
   ): Promise<AgentToolRunResult> {
     if (!context.persistenceEnabled) {
-      return this.liveHistoryFallback(limit, context, 'DATABASE_URL no está configurado');
+      return this.liveHistoryFallback(
+        limit,
+        context,
+        this.localized(
+          context.language,
+          'DATABASE_URL no está configurado',
+          'DATABASE_URL is not configured',
+        ),
+      );
     }
 
     try {
@@ -785,7 +865,11 @@ export class AgentTools {
         return this.liveHistoryFallback(
           limit,
           context,
-          'No hay oportunidades persistidas todavía',
+          this.localized(
+            context.language,
+            'No hay oportunidades persistidas todavía',
+            'No persisted opportunities yet',
+          ),
         );
       }
 
@@ -796,15 +880,23 @@ export class AgentTools {
           asOf: this.latestHistoryAt(rows),
           data: { mode: 'persisted', count: rows.length, rows },
         },
-        summary: `${rows.length} señales persistidas; última ${rows[0]?.symbol ?? 'n/a'}`,
-        citations: [this.historyCitation(rows)],
+        summary: this.localized(
+          context.language,
+          `${rows.length} señales persistidas; última ${rows[0]?.symbol ?? 'n/a'}`,
+          `${rows.length} persisted signals; latest ${rows[0]?.symbol ?? 'n/a'}`,
+        ),
+        citations: [this.historyCitation(rows, context.language)],
         warnings: [],
       };
     } catch (error) {
       return this.liveHistoryFallback(
         limit,
         context,
-        `El histórico persistido no está disponible (${this.describeError(error)})`,
+        this.localized(
+          context.language,
+          `El histórico persistido no está disponible (${this.describeError(error, context.language)})`,
+          `Persisted history is not available (${this.describeError(error, context.language)})`,
+        ),
       );
     }
   }
@@ -842,12 +934,26 @@ export class AgentTools {
           rows,
         },
         warnings: [
-          `${reason}; se devuelve el análisis actual en vivo, no un histórico.`,
+          this.localized(
+            context.language,
+            `${reason}; se devuelve el análisis actual en vivo, no un histórico.`,
+            `${reason}; returning the current live analysis, not history.`,
+          ),
         ],
       },
-      summary: `Sin histórico persistido; ${rows.length} señales en vivo`,
-      citations: [this.engineCitation(analysis)],
-      warnings: [`${reason}. Los datos mostrados son el análisis actual, no histórico.`],
+      summary: this.localized(
+        context.language,
+        `Sin histórico persistido; ${rows.length} señales en vivo`,
+        `No persisted history; ${rows.length} live signals`,
+      ),
+      citations: [this.engineCitation(analysis, context.language)],
+      warnings: [
+        this.localized(
+          context.language,
+          `${reason}. Los datos mostrados son el análisis actual, no histórico.`,
+          `${reason}. The data shown is the current analysis, not historical.`,
+        ),
+      ],
     };
   }
 
@@ -858,7 +964,11 @@ export class AgentTools {
     if (args.opportunity_id) {
       if (!context.persistenceEnabled) {
         throw new Error(
-          'La persistencia no está configurada; usa el argumento symbol para un análisis en vivo',
+          this.localized(
+            context.language,
+            'La persistencia no está configurada; usa el argumento symbol para un análisis en vivo',
+            'Persistence is not configured; use the symbol argument for a live analysis',
+          ),
         );
       }
 
@@ -871,10 +981,18 @@ export class AgentTools {
           asOf: persisted.detectedAt,
           data: { mode: 'persisted', opportunity: persisted },
         },
-        summary: `${persisted.symbol}: score ${persisted.score}, ${persisted.classification}, riesgo ${persisted.riskLevel}`,
+        summary: this.localized(
+          context.language,
+          `${persisted.symbol}: score ${persisted.score}, ${persisted.classification}, riesgo ${persisted.riskLevel}`,
+          `${persisted.symbol}: score ${persisted.score}, ${persisted.classification}, risk ${persisted.riskLevel}`,
+        ),
         citations: [
           {
-            label: 'Oportunidad persistida',
+            label: this.localized(
+              context.language,
+              'Oportunidad persistida',
+              'Persisted opportunity',
+            ),
             source: 'pipeline-history',
             asOf: persisted.detectedAt,
             symbols: [persisted.symbol],
@@ -896,10 +1014,16 @@ export class AgentTools {
         source: 'quantitative-engine',
         asOf: opportunity.detectedAt,
         data: { mode: 'live', opportunity: this.detailedOpportunity(opportunity) },
-        warnings: ['Explicación calculada con el análisis determinista actual.'],
+        warnings: [
+          this.localized(
+            context.language,
+            'Explicación calculada con el análisis determinista actual.',
+            'Explanation computed from the current deterministic analysis.',
+          ),
+        ],
       },
       summary: `${opportunity.symbol}: ${opportunity.summary}`,
-      citations: [this.engineCitation([opportunity])],
+      citations: [this.engineCitation([opportunity], context.language)],
       warnings: [],
     };
   }
@@ -977,22 +1101,41 @@ export class AgentTools {
     };
   }
 
-  private engineCitation(opportunities: QuantitativeOpportunity[]): AgentCitation {
+  private engineCitation(
+    opportunities: QuantitativeOpportunity[],
+    language: AgentLanguage,
+  ): AgentCitation {
     return {
-      label: 'Motor cuantitativo determinista',
+      label: this.localized(
+        language,
+        'Motor cuantitativo determinista',
+        'Deterministic quantitative engine',
+      ),
       source: 'quantitative-engine',
       asOf: this.latestDetectedAt(opportunities, opportunities),
       symbols: opportunities.slice(0, 12).map((item) => item.symbol),
     };
   }
 
-  private historyCitation(rows: AgentHistoryRow[]): AgentCitation {
+  private historyCitation(rows: AgentHistoryRow[], language: AgentLanguage): AgentCitation {
     return {
-      label: 'Histórico de pipeline',
+      label: this.localized(language, 'Histórico de pipeline', 'Pipeline history'),
       source: 'pipeline-history',
       asOf: this.latestHistoryAt(rows),
       symbols: rows.slice(0, 12).map((row) => row.symbol),
     };
+  }
+
+  private marketCitationLabel(language: AgentLanguage): string {
+    return this.localized(
+      language,
+      'Datos de mercado CoinMarketCap',
+      'CoinMarketCap market data',
+    );
+  }
+
+  private localized(language: AgentLanguage, es: string, en: string): string {
+    return language === 'en' ? en : es;
   }
 
   private latestDetectedAt(
@@ -1032,9 +1175,9 @@ export class AgentTools {
     );
   }
 
-  private describeError(error: unknown): string {
+  private describeError(error: unknown, language: AgentLanguage = 'en'): string {
     if (error instanceof z.ZodError) {
-      return `Argumentos inválidos: ${error.issues
+      return `${this.localized(language, 'Argumentos inválidos', 'Invalid arguments')}: ${error.issues
         .map((issue) => `${issue.path.join('.') || 'args'}: ${issue.message}`)
         .join('; ')}`;
     }

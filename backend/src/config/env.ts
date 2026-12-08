@@ -95,7 +95,7 @@ export const envSchema = z.object({
   GROQ_MODEL: z.string().min(1).default('openai/gpt-oss-120b'),
   GROQ_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120000).default(30000),
   GROQ_MAX_RETRIES: z.coerce.number().int().min(0).max(5).default(2),
-  AGENT_LANGUAGE: z.enum(['es', 'en']).default('es'),
+  AGENT_LANGUAGE: z.enum(['es', 'en']).default('en'),
   AGENT_VERDICT_CACHE_TTL_SECONDS: z.coerce.number().int().min(30).max(3600).default(300),
 
   JWT_SECRET: optionalStringMin(32),

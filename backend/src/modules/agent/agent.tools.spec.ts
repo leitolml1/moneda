@@ -245,7 +245,7 @@ describe('AgentTools', () => {
       services.pipeline,
       services.config,
     );
-    const context = tools.createContext();
+    const context = tools.createContext(undefined, 'es');
     const result = await tools.execute('get_top_opportunities', { limit: 2 }, context);
 
     expect(result.ok).toBe(true);
@@ -263,7 +263,7 @@ describe('AgentTools', () => {
       services.pipeline,
       services.config,
     );
-    const context = tools.createContext();
+    const context = tools.createContext(undefined, 'es');
     const result = await tools.execute(
       'get_top_opportunities',
       { limit: 10, include_discarded: true },
@@ -282,7 +282,7 @@ describe('AgentTools', () => {
       services.pipeline,
       services.config,
     );
-    const context = tools.createContext();
+    const context = tools.createContext(undefined, 'es');
     const result = await tools.execute('get_volume_anomalies', { limit: 5 }, context);
 
     const data = result.payload.data as { signals: { symbol: string }[] };
@@ -298,7 +298,7 @@ describe('AgentTools', () => {
       services.pipeline,
       services.config,
     );
-    const context = tools.createContext();
+    const context = tools.createContext(undefined, 'es');
     const result = await tools.execute('get_breakout_candidates', { limit: 5 }, context);
 
     const data = result.payload.data as {
@@ -320,7 +320,7 @@ describe('AgentTools', () => {
       services.pipeline,
       services.config,
     );
-    const context = tools.createContext();
+    const context = tools.createContext(undefined, 'es');
     const result = await tools.execute(
       'compare_assets',
       { symbol_a: 'sol', symbol_b: 'eth' },
@@ -346,7 +346,7 @@ describe('AgentTools', () => {
       services.pipeline,
       services.config,
     );
-    const context = tools.createContext();
+    const context = tools.createContext(undefined, 'es');
     const result = await tools.execute('get_market_risk', {}, context);
 
     const data = result.payload.data as {
@@ -367,7 +367,7 @@ describe('AgentTools', () => {
       services.pipeline,
       services.config,
     );
-    const context = tools.createContext();
+    const context = tools.createContext(undefined, 'es');
     const result = await tools.execute('get_signal_history', { limit: 3 }, context);
 
     const data = result.payload.data as { mode: string; reason: string };
@@ -399,7 +399,7 @@ describe('AgentTools', () => {
       services.pipeline,
       services.config,
     );
-    const context = tools.createContext();
+    const context = tools.createContext(undefined, 'es');
     const result = await tools.execute('get_signal_history', { limit: 5 }, context);
 
     const data = result.payload.data as { mode: string; rows: { symbol: string }[] };
@@ -417,7 +417,7 @@ describe('AgentTools', () => {
       services.pipeline,
       services.config,
     );
-    const context = tools.createContext();
+    const context = tools.createContext(undefined, 'es');
     const result = await tools.execute(
       'explain_opportunity',
       { symbol: 'sol' },
@@ -438,7 +438,7 @@ describe('AgentTools', () => {
       services.pipeline,
       services.config,
     );
-    const context = tools.createContext();
+    const context = tools.createContext(undefined, 'es');
     const result = await tools.execute('explain_opportunity', {}, context);
 
     expect(result.ok).toBe(false);
@@ -454,7 +454,7 @@ describe('AgentTools', () => {
       services.pipeline,
       services.config,
     );
-    const result = await tools.execute('drop_database', {}, tools.createContext());
+    const result = await tools.execute('drop_database', {}, tools.createContext(undefined, 'es'));
 
     expect(result.ok).toBe(false);
     expect(result.payload.error).toBe('UNKNOWN_TOOL');
@@ -469,9 +469,65 @@ describe('AgentTools', () => {
       services.config,
     );
 
-    await tools.execute('get_top_opportunities', {}, tools.createContext());
-    await tools.execute('get_momentum_signals', {}, tools.createContext());
+    await tools.execute('get_top_opportunities', {}, tools.createContext(undefined, 'es'));
+    await tools.execute('get_momentum_signals', {}, tools.createContext(undefined, 'es'));
 
     expect(services.mocks.analyzeAssets).toHaveBeenCalledTimes(1);
+  });
+
+  it('localizes citations, warnings and summaries in English', async () => {
+    const services = makeServices();
+    const tools = new AgentTools(
+      services.marketData,
+      services.quantitative,
+      services.pipeline,
+      services.config,
+    );
+    const context = tools.createContext(undefined, 'en');
+
+    const overviewResult = await tools.execute('get_market_overview', {}, context);
+    expect(overviewResult.summary).toContain('Market breadth');
+    expect(overviewResult.citations[0]?.label).toBe('CoinMarketCap market data');
+
+    const topResult = await tools.execute('get_top_opportunities', { limit: 2 }, context);
+    expect(topResult.summary).toContain('opportunities');
+    expect(topResult.warnings.join(' ')).toContain('not a probability of profit');
+    expect(topResult.citations[0]?.label).toBe('Deterministic quantitative engine');
+  });
+
+  it('returns the English live fallback warning when persistence is disabled', async () => {
+    const services = makeServices({ databaseUrl: null });
+    const tools = new AgentTools(
+      services.marketData,
+      services.quantitative,
+      services.pipeline,
+      services.config,
+    );
+    const result = await tools.execute(
+      'get_signal_history',
+      { limit: 3 },
+      tools.createContext(undefined, 'en'),
+    );
+
+    expect(result.summary).toContain('No persisted history');
+    expect(result.warnings.join(' ')).toContain('current analysis, not historical');
+  });
+
+  it('reports invalid tool arguments in English', async () => {
+    const services = makeServices();
+    const tools = new AgentTools(
+      services.marketData,
+      services.quantitative,
+      services.pipeline,
+      services.config,
+    );
+    const result = await tools.execute(
+      'explain_opportunity',
+      {},
+      tools.createContext(undefined, 'en'),
+    );
+
+    expect(result.ok).toBe(false);
+    expect(result.summary).toContain('Invalid arguments');
   });
 });

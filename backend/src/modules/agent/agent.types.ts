@@ -107,6 +107,7 @@ export interface PersistedOpportunity {
 
 export interface AgentToolContext {
   contextSymbol?: string;
+  language: AgentLanguage;
   persistenceEnabled: boolean;
   getOverview: () => Promise<CacheResult<MarketOverview>>;
   getAnalysis: () => Promise<QuantitativeOpportunity[]>;

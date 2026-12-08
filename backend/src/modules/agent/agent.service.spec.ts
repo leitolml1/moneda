@@ -94,6 +94,19 @@ describe('AgentService', () => {
     });
   });
 
+  it('reports English status when AGENT_LANGUAGE=en', () => {
+    const service = new AgentService(
+      makeConfig('en'),
+      makeGroq(vi.fn()),
+      makeTools(vi.fn()),
+    );
+
+    expect(service.status()).toMatchObject({
+      language: 'en',
+    });
+    expect(service.status().disclaimer).toContain('not probabilities of profit');
+  });
+
   it('rejects chat when Groq is not configured', async () => {
     const groq = { configured: false, model: 'test-model', complete: vi.fn() } as unknown as GroqClient;
     const service = new AgentService(makeConfig(), groq, makeTools(vi.fn()));
@@ -120,6 +133,17 @@ describe('AgentService', () => {
     expect(answer.citations).toEqual([]);
     expect(answer.disclaimer).toContain('no probabilidades de beneficio');
     expect(execute).not.toHaveBeenCalled();
+  });
+
+  it('returns an English fallback when the model returns no content', async () => {
+    const complete = vi.fn().mockResolvedValue(answerCompletion(''));
+    const service = new AgentService(makeConfig('en'), makeGroq(complete), makeTools(vi.fn()));
+
+    const answer = await service.chat({ message: 'hello' });
+
+    expect(answer.language).toBe('en');
+    expect(answer.message.content).toContain('model returned no final text');
+    expect(answer.disclaimer).toContain('not probabilities of profit');
   });
 
   it('executes tool calls, merges citations and feeds results back to the model', async () => {

@@ -280,6 +280,7 @@ Copy `backend/.env.example` to `backend/.env` and fill in real values. Never com
 | `CMC_COLLECTION_INTERVAL_MINUTES` | Scheduler interval |
 | `GROQ_API_KEY` | Groq API key for the AI analyst |
 | `GROQ_MODEL` | Groq model identifier |
+| `AGENT_LANGUAGE` | AI analyst reply language: `en` (default) or `es` |
 | `JWT_SECRET` | JWT signing secret |
 | `JWT_EXPIRES_IN` | Token lifetime |
 | `SCORE_WEIGHT_*` | Scoring weights |

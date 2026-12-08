@@ -55,7 +55,7 @@ export class AgentService {
 
     const language = this.language;
     const conversationId = request.conversationId ?? randomUUID();
-    const context = this.tools.createContext(request.contextSymbol);
+    const context = this.tools.createContext(request.contextSymbol, language);
     const toolDefinitions = this.tools.definitions();
     const messages: GroqChatMessage[] = [
       {
